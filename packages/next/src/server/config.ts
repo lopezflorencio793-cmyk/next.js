@@ -707,6 +707,13 @@ function assignDefaultsAndValidate(
     configFileName,
     silent
   )
+  warnOptionHasBeenMovedOutOfExperimental(
+    result,
+    'enablePrerenderSourceMaps',
+    'enablePrerenderSourceMaps',
+    configFileName,
+    silent
+  )
 
   if ((result.experimental as any).outputStandalone) {
     if (!silent) {
@@ -1269,9 +1276,14 @@ function assignDefaultsAndValidate(
     result.experimental.mcpServer = true
   }
 
-  // TODO: remove once we've finished migrating internally to cacheComponents.
   if (result.experimental.cacheComponents) {
+    // TODO: remove once we've finished migrating internally to cacheComponents.
     result.experimental.ppr = true
+
+    // Prerender sourcemaps are enabled by default when using cacheComponents, unless explicitly disabled.
+    if (result.enablePrerenderSourceMaps === undefined) {
+      result.enablePrerenderSourceMaps = true
+    }
   }
 
   // "use cache" was originally implicitly enabled with the cacheComponents flag, so
@@ -1750,13 +1762,6 @@ function enforceExperimentalFeatures(
 
     setExperimentalFeatureForDebugPrerender(
       config.experimental,
-      'enablePrerenderSourceMaps',
-      true,
-      configuredExperimentalFeatures
-    )
-
-    setExperimentalFeatureForDebugPrerender(
-      config.experimental,
       'prerenderEarlyExit',
       false,
       configuredExperimentalFeatures
@@ -1809,22 +1814,6 @@ function enforceExperimentalFeatures(
   ) {
     config.reactCompiler = true
     // TODO: Report if we enable non-experimental features via env
-  }
-
-  if (
-    config.experimental.enablePrerenderSourceMaps === undefined &&
-    config.experimental.cacheComponents === true
-  ) {
-    config.experimental.enablePrerenderSourceMaps = true
-
-    if (configuredExperimentalFeatures) {
-      addConfiguredExperimentalFeature(
-        configuredExperimentalFeatures,
-        'enablePrerenderSourceMaps',
-        true,
-        'enabled by `experimental.cacheComponents`'
-      )
-    }
   }
 }
 
